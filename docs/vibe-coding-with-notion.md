@@ -244,6 +244,34 @@ AI memory (context window, CLAUDE.md) is great for **current session state**. Bu
 6. **Export weekly** — git-friendly backup, works offline.
 7. **Comments as communication** — between you and AI, between agents, between sessions.
 
+## Real-World Examples
+
+### Notion's Own Design Team
+Notion's designers [haven't written front-end code in 3 months](https://www.lennysnewsletter.com/p/i-havent-written-a-single-line-of) — they prototype with Claude Code in a 3-pane layout: terminal (Claude Code) + code editor (Cursor) + live browser preview. Notion stores the design specs, Claude builds the code.
+
+### Bidirectional Sync: Draft in CLI, Collaborate in Notion
+[Hannah Stulberg's workflow](https://hannahstulberg.substack.com/p/claude-code-for-everything-draft-in-claude-code-collaborate-in-notion): custom `/push-to-notion` and `/pull-from-notion` commands. Claude Code drafts locally → pushes to Notion for team review → pulls edits back. Key: Claude **compares diff** before overwriting — no lost work.
+
+With notion-cli this becomes:
+```bash
+# Push your local doc to Notion
+notion-cli page create <parent-id> "Feature Spec: Auth Flow"
+notion-cli page append <page-id> "$(cat docs/auth-spec.md)"
+
+# Team reviews and comments in Notion UI
+
+# Pull comments back
+notion-cli comment list <page-id>
+```
+
+### Notion as Pipeline State Machine
+[Síntesi automated their content pipeline](https://www.sintesi.studio/blog/claude-cowork-dispatch-notion-content-workflow): Claude reads Notion DB → picks tasks in "Idea" status → generates draft → updates status to "Draft" → human reviews → publishes.
+
+Same pattern works for code: task goes through Not started → In progress → Code review → Done. AI reads the current state and acts accordingly.
+
+### Why People Build Alternatives to MCP
+Developers build [cloud-hosted MCP servers](https://forum.cursor.com/t/free-notion-mcp-server-for-cursor-cloud-hosted-via-apify-sse-supported/146339) because local MCP is "flaky." notion-cli avoids this entirely — it's a stateless binary, no persistent connection, no server to maintain.
+
 ## Further Reading
 
 - [Notion MCP Setup Guide](https://developers.notion.com/docs/mcp)
