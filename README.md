@@ -57,6 +57,8 @@ $env:NOTION_INTERNAL_INTEGRATION_SECRET = "ntn_..."
 
 Or build from source — see [Build from Source](#build-from-source) below.
 
+**New to Notion + AI agents?** Read the [Vibe Coding with Notion](docs/vibe-coding-with-notion.md) guide — how to use Notion as persistent memory for Claude Code, Cursor, and Codex.
+
 ---
 
 ### Stats
