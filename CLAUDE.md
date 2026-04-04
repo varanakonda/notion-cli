@@ -116,4 +116,4 @@ Binary: `./build/build/Release/notion-cli` or `./notion-cli` (if in PATH)
 - NEVER modify Notion pages without the user knowing what you're doing
 - Always tell the user BEFORE updating task status
 - If a command fails, show the error and suggest fixes
-- Set NOTION_INTERNAL_INTEGRATION_SECRET in .env or environment before running commands
+- Token should already be in `.env` or shell environment. Just call `notion-cli <command>` directly — no need to export tokens or set PATH inline
