@@ -192,18 +192,47 @@ Now AI can read task data even without API access (offline, rate limited, or in 
 | Batch ops | `batch --file ops.json` | One call at a time |
 | Offline | `export` → local files | Requires connection |
 
+## Why Not Just .md Files in Git?
+
+Fair question. Obsidian + markdown files also persist between sessions. Here's when each wins:
+
+**Use Notion when you need to QUERY data:**
+- "Show me all urgent unfinished tasks" → `notion-cli find <db> "priority:Urgent status:Not started"`
+- "How many tasks done this week?" → `notion-cli stats <db> -g Status`
+- "Update 50 tasks at once" → `notion-cli bulk update <db> -w Status=Backlog -s ...`
+
+With .md files, this means grepping frontmatter across hundreds of files. Slow, fragile, no relations.
+
+**Use Notion for structured, queryable, relational data:**
+- Tasks with status/priority/assignee/sprint/due date
+- Bugs linked to projects linked to milestones
+- Multiple views of same data: Kanban board + Timeline + Calendar + Table
+- Computed fields: formulas, rollups, auto-timestamps
+- Comments on individual records (AI leaves notes, you read in Notion UI)
+
+**Keep in .md files (git) — docs that live with code:**
+- Architecture decisions (ADR) — referenced from code
+- README, CONTRIBUTING, CLAUDE.md, AGENTS.md
+- API specs, design docs — versioned with the code
+- Large text AI reads in full — cheaper to `cat file.md` than API call
+
+**The real difference:** .md files are documents. Notion databases are **queryable structured data with relations and views**. You don't pick one — you use both:
+
+```
+Notion = task/bug/sprint tracker (structured, queryable, visual)
+Git .md = docs, specs, decisions (versioned, code-adjacent, offline)
+notion-cli export = bridge (Notion → .md when you need offline access)
+```
+
 ## Why Not Just AI Memory?
 
-| | AI Memory | Notion |
-|---|---|---|
-| Survives sessions | No | Yes |
-| Shared between agents | No | Yes |
-| Human-readable dashboard | No | Kanban / Timeline / Calendar |
-| Filterable / queryable | No | `notion-cli find "status:X priority:Y"` |
-| Priority ordering | No | Built-in |
-| Due dates / sprints | No | Built-in |
-| Comments / discussion | No | Built-in |
-| Works across tools | No | Any tool with shell access |
+AI memory (context window, CLAUDE.md) is great for **current session state**. But it can't:
+- Survive between sessions (context resets)
+- Be shared between multiple agents
+- Be queried ("show me all bugs from last week")
+- Show you a Kanban board
+- Track due dates and send reminders
+- Hold 300 tasks without eating your context window
 
 ## Tips
 
