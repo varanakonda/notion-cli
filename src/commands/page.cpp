@@ -25,7 +25,7 @@ void register_page(CLI::App& app, const INotionClient& client) {
     create->add_option("-c,--content", ca->content);
     create->callback([&client, ca] {
         auto children = ca->content.empty() ? json(nullptr) : json(fmt::text_to_blocks(ca->content));
-        auto res = client.create_page(ca->parent_id, ca->title, children);
+        auto res = client.create_page(ca->parent_id, fmt::sanitize_utf8(ca->title), children);
         if (!res) { io::eprintln("Error: {}", res.error()); return; }
         io::println("created: {} {}", res->id, res->url);
     });

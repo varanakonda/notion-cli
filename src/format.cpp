@@ -108,9 +108,47 @@ void print_block(const json& block, int indent) {
     }
 }
 
+std::string sanitize_utf8(const std::string& input) {
+    std::string out;
+    out.reserve(input.size());
+    size_t i = 0;
+    while (i < input.size()) {
+        auto c = static_cast<unsigned char>(input[i]);
+        size_t len = 0;
+        if (c <= 0x7F) len = 1;
+        else if ((c & 0xE0) == 0xC0) len = 2;
+        else if ((c & 0xF0) == 0xE0) len = 3;
+        else if ((c & 0xF8) == 0xF0) len = 4;
+
+        if (len == 0 || i + len > input.size()) {
+            out += '\xEF'; out += '\xBF'; out += '\xBD'; // U+FFFD replacement character
+            ++i;
+            continue;
+        }
+
+        bool valid = true;
+        for (size_t j = 1; j < len; ++j) {
+            if ((static_cast<unsigned char>(input[i + j]) & 0xC0) != 0x80) {
+                valid = false;
+                break;
+            }
+        }
+
+        if (valid) {
+            out.append(input, i, len);
+            i += len;
+        } else {
+            out += '\xEF'; out += '\xBF'; out += '\xBD';
+            ++i;
+        }
+    }
+    return out;
+}
+
 std::vector<json> text_to_blocks(const std::string& text) {
     std::vector<json> blocks;
-    std::istringstream ss(text);
+    auto safe_text = sanitize_utf8(text);
+    std::istringstream ss(safe_text);
     std::string line;
     bool in_code = false;
     std::string code_lang, code_buf;

@@ -2,6 +2,70 @@
 #include "format.hpp"
 #include "types.hpp"
 
+SCENARIO("sanitize_utf8 handles valid and invalid byte sequences", "[format][utf8][bdd]") {
+
+    GIVEN("valid ASCII text") {
+        WHEN("sanitized") {
+            auto result = fmt::sanitize_utf8("Hello, world!");
+            THEN("passes through unchanged") {
+                REQUIRE(result == "Hello, world!");
+            }
+        }
+    }
+
+    GIVEN("valid multibyte UTF-8 (e.g. em-dash U+2014)") {
+        std::string input = "\xE2\x80\x94"; // —
+        WHEN("sanitized") {
+            auto result = fmt::sanitize_utf8(input);
+            THEN("passes through unchanged") {
+                REQUIRE(result == input);
+            }
+        }
+    }
+
+    GIVEN("valid 4-byte UTF-8 (e.g. emoji U+1F527)") {
+        std::string input = "\xF0\x9F\x94\xA7"; // wrench emoji
+        WHEN("sanitized") {
+            auto result = fmt::sanitize_utf8(input);
+            THEN("passes through unchanged") {
+                REQUIRE(result == input);
+            }
+        }
+    }
+
+    GIVEN("isolated invalid byte 0x80") {
+        std::string input = "a\x80" "b";
+        WHEN("sanitized") {
+            auto result = fmt::sanitize_utf8(input);
+            THEN("replaces with U+FFFD and preserves surrounding text") {
+                REQUIRE(result.size() == 5); // 'a' + 3-byte FFFD + 'b'
+                REQUIRE(result[0] == 'a');
+                REQUIRE(result.back() == 'b');
+            }
+        }
+    }
+
+    GIVEN("truncated multibyte sequence") {
+        std::string input = "x\xE2\x80"; // missing third byte of 3-byte seq
+        WHEN("sanitized") {
+            auto result = fmt::sanitize_utf8(input);
+            THEN("replaces invalid bytes") {
+                REQUIRE(result.find('x') == 0);
+                REQUIRE(result.size() > 1);
+            }
+        }
+    }
+
+    GIVEN("empty string") {
+        WHEN("sanitized") {
+            auto result = fmt::sanitize_utf8("");
+            THEN("returns empty") {
+                REQUIRE(result.empty());
+            }
+        }
+    }
+}
+
 SCENARIO("rich_text_join extracts plain text from Notion rich_text arrays", "[format][bdd]") {
 
     GIVEN("a rich_text array with multiple segments") {
@@ -140,6 +204,32 @@ SCENARIO("text_to_blocks converts markdown to Notion blocks", "[format][bdd]") {
                 REQUIRE(blocks.size() == 2);
                 REQUIRE(blocks[0]["type"] == "quote");
                 REQUIRE(blocks[1]["type"] == "divider");
+            }
+        }
+    }
+
+    GIVEN("text with valid UTF-8 (ASCII + multibyte)") {
+        std::string md = "Hello world\n";
+
+        WHEN("text_to_blocks is called") {
+            auto blocks = fmt::text_to_blocks(md);
+
+            THEN("produces valid blocks without crashing") {
+                REQUIRE(blocks.size() == 1);
+                REQUIRE(blocks[0]["type"] == "paragraph");
+            }
+        }
+    }
+
+    GIVEN("text with invalid UTF-8 bytes") {
+        std::string md = "bad byte \x80\xFE here\n";
+
+        WHEN("text_to_blocks is called") {
+            auto blocks = fmt::text_to_blocks(md);
+
+            THEN("does not crash and produces a block") {
+                REQUIRE(blocks.size() == 1);
+                REQUIRE(blocks[0]["type"] == "paragraph");
             }
         }
     }

@@ -26,7 +26,7 @@ void register_db(CLI::App& app, const INotionClient& client) {
     create->callback([&client, ca] {
         auto props = json::parse(ca->properties, nullptr, false);
         if (props.is_discarded()) { io::eprintln("Invalid JSON"); return; }
-        auto res = client.create_database(ca->parent_id, ca->title, props);
+        auto res = client.create_database(ca->parent_id, fmt::sanitize_utf8(ca->title), props);
         if (!res) { io::eprintln("Error: {}", res.error()); return; }
         io::println("created db: {}", res->value("id", "?"));
     });

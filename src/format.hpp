@@ -11,5 +11,6 @@ namespace fmt {
 
 void print_block(const json& block, int indent = 0);
 [[nodiscard]] std::vector<json> text_to_blocks(const std::string& text);
+[[nodiscard]] std::string sanitize_utf8(const std::string& input);
 
 } // namespace fmt
