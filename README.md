@@ -83,37 +83,37 @@ Or build from source — see [Build from Source](#build-from-source) below.
 ```bash
 # See your task breakdown at a glance
 $ notion-cli stats <database-id> -g Status
-Database: 285 pages total
+Database: 142 pages total
 
 Breakdown by Status:
-  Not started  256   89.8%  ###################################
-         Done   24    8.4%  ###
-  In progress    5    1.8%  
+  Not started  98   69.0%  ###################################
+         Done  31   21.8%  ###########
+  In progress  13    9.2%  ####
 
 # Find urgent tasks
 $ notion-cli find <database-id> "priority:Urgent"
-7 results
-  [Not started] [Urgent] Setup CI/CD pipeline for staging
-  [Not started] [Urgent] Fix auth token refresh on mobile
-  [Not started] [Urgent] API rate limiting implementation
+3 results
+  [Not started] [Urgent] Deploy API to production
+  [In progress] [Urgent] Fix payment webhook timeout
+  [Not started] [Urgent] Update SSL certificates
   ...
 
 # Export entire database to Obsidian vault
 $ notion-cli export db <database-id> -o ./vault
-Exporting 285 pages...
-Done. 285 pages exported to ./vault
+Exporting 142 pages...
+Done. 142 pages exported to ./vault
 
 # Check database health
 $ notion-cli validate <database-id>
-Total: 285, Errors: 0, Warnings: 5, Score: 100%
+Total: 142, Errors: 0, Warnings: 3, Score: 98%
 
 # Inspect database schema (useful for AI agents)
 $ notion-cli inspect db <database-id>
-Database: Tasks
-Properties (15):
+Database: Project Tasks
+Properties (8):
   Status (status) → [Not started, In progress, Done]
   Priority (select) → [Urgent, High, Medium, Low]
-  Layer (multi_select) → [Backend, Frontend, DevOps, QA]
+  Assignee (people)
   ...
 
 # Navigate workspace like a file tree
@@ -135,7 +135,7 @@ $ notion-cli tree <root-page-id> -d 2
 
 **For AI agents:** Claude, GPT, Cursor — any AI tool that can run shell commands can now read and write your Notion workspace. The structured output is designed for machine consumption.
 
-**Why C++ and not Node/Python?** Zero startup overhead. The binary launches instantly — no interpreter, no package loading, no VM warmup. On a cold start: ~1ms (C++) vs ~150ms (Node.js) vs ~50ms (Python). For a CLI you run hundreds of times a day, this adds up.
+**Why C++ and not Node/Python?** Minimal startup overhead. No interpreter, no package loading, no VM warmup. The binary itself launches in ~1ms — the rest is network I/O to Notion API. Node.js equivalent adds ~150ms just to start the runtime before any work begins.
 
 ## All Commands
 
@@ -184,17 +184,17 @@ export NOTION_INTERNAL_INTEGRATION_SECRET="ntn_..."
 # 4. Share pages with your integration
 #    → Open Notion page → ... menu → Add connections → Your integration
 
-# 4. Build
+# 5. Build
 pip install conan
 conan install . --output-folder=build --build=missing
 cmake --preset conan-release
 cmake --build --preset conan-release
 
-# 5. Add to PATH (do once)
+# 6. Add to PATH (do once)
 echo 'export PATH="/path/to/notion-cli/build/build/Release:$PATH"' >> ~/.bashrc
 source ~/.bashrc
 
-# 6. Run
+# 7. Run
 notion-cli me
 ```
 
