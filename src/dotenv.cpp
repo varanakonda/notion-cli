@@ -21,19 +21,16 @@ void init(const std::string& filename) {
                 auto key = line.substr(0, eq);
                 auto val = line.substr(eq + 1);
 
-                // trim key and val
                 while (!key.empty() && (key.back() == ' ' || key.back() == '\r' || key.back() == '\n')) key.pop_back();
                 while (!val.empty() && (val.back() == ' ' || val.back() == '\r' || val.back() == '\n')) val.pop_back();
                 while (!val.empty() && val.front() == ' ') val.erase(val.begin());
 
-                // strip quotes
                 if (val.size() >= 2) {
                     if ((val.front() == '"' && val.back() == '"') ||
                         (val.front() == '\'' && val.back() == '\''))
                         val = val.substr(1, val.size() - 2);
                 }
 
-                // only set if not already in env
                 if (!std::getenv(key.c_str())) {
 #ifdef _WIN32
                     _putenv_s(key.c_str(), val.c_str());

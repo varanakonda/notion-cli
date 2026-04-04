@@ -5,7 +5,6 @@
 
 namespace schema {
 
-// Fetch DB schema: property name -> type
 inline std::map<std::string, std::string> get_property_types(const INotionClient& client, const std::string& db_id) {
     std::map<std::string, std::string> types;
     auto res = client.get_database(db_id);
@@ -18,7 +17,6 @@ inline std::map<std::string, std::string> get_property_types(const INotionClient
     return types;
 }
 
-// Find title property name
 inline std::string find_title_property(const std::map<std::string, std::string>& types) {
     for (const auto& [name, type] : types) {
         if (type == "title") return name;
@@ -26,7 +24,6 @@ inline std::string find_title_property(const std::map<std::string, std::string>&
     return "Name";
 }
 
-// Case-insensitive property name lookup
 inline std::string resolve_property_name(const std::string& key, const std::map<std::string, std::string>& types) {
     if (types.contains(key)) return key;
     auto lower = key;
@@ -41,7 +38,6 @@ inline std::string resolve_property_name(const std::string& key, const std::map<
     return capitalized;
 }
 
-// Build Notion filter JSON based on property type
 inline json build_filter(const std::string& prop_name, const std::string& prop_type, const std::string& val) {
     if (prop_type == "status")
         return {{"property", prop_name}, {"status", {{"equals", val}}}};

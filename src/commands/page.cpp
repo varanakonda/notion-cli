@@ -8,7 +8,6 @@ void register_page(CLI::App& app, const INotionClient& client) {
     auto* sub = app.add_subcommand("page", "Page operations");
     sub->require_subcommand(1);
 
-    // get
     auto id_get = std::make_shared<std::string>();
     auto* get = sub->add_subcommand("get", "Get page properties");
     get->add_option("id", *id_get)->required();
@@ -18,7 +17,6 @@ void register_page(CLI::App& app, const INotionClient& client) {
         io::println("{}", json(*res).dump(2));
     });
 
-    // create
     struct CreateArgs { std::string parent_id, title, content; };
     auto ca = std::make_shared<CreateArgs>();
     auto* create = sub->add_subcommand("create", "Create page");
@@ -32,7 +30,6 @@ void register_page(CLI::App& app, const INotionClient& client) {
         io::println("created: {} {}", res->id, res->url);
     });
 
-    // update
     struct UpdateArgs { std::string id, properties; };
     auto ua = std::make_shared<UpdateArgs>();
     auto* update = sub->add_subcommand("update", "Update properties (JSON)");
@@ -46,7 +43,6 @@ void register_page(CLI::App& app, const INotionClient& client) {
         io::println("updated: {}", res->url);
     });
 
-    // append
     struct AppendArgs { std::string id, text; };
     auto aa = std::make_shared<AppendArgs>();
     auto* append = sub->add_subcommand("append", "Append markdown content");
@@ -59,7 +55,6 @@ void register_page(CLI::App& app, const INotionClient& client) {
         io::println("appended to {}", aa->id);
     });
 
-    // archive
     auto id_arch = std::make_shared<std::string>();
     auto* archive = sub->add_subcommand("archive", "Archive page");
     archive->add_option("id", *id_arch)->required();
@@ -69,7 +64,6 @@ void register_page(CLI::App& app, const INotionClient& client) {
         io::println("archived: {}", res->url);
     });
 
-    // unarchive
     auto id_unarch = std::make_shared<std::string>();
     auto* unarchive = sub->add_subcommand("unarchive", "Unarchive page");
     unarchive->add_option("id", *id_unarch)->required();

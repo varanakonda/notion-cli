@@ -8,7 +8,6 @@ void register_db(CLI::App& app, const INotionClient& client) {
     auto* sub = app.add_subcommand("db", "Database operations");
     sub->require_subcommand(1);
 
-    // get
     auto id_get = std::make_shared<std::string>();
     auto* get = sub->add_subcommand("get", "Get database schema");
     get->add_option("id", *id_get)->required();
@@ -18,7 +17,6 @@ void register_db(CLI::App& app, const INotionClient& client) {
         io::println("{}", res->dump(2));
     });
 
-    // create
     struct CreateArgs { std::string parent_id, title, properties; };
     auto ca = std::make_shared<CreateArgs>();
     auto* create = sub->add_subcommand("create", "Create database");
@@ -33,7 +31,6 @@ void register_db(CLI::App& app, const INotionClient& client) {
         io::println("created db: {}", res->value("id", "?"));
     });
 
-    // update
     struct UpdateArgs { std::string id, updates; };
     auto ua = std::make_shared<UpdateArgs>();
     auto* update = sub->add_subcommand("update", "Update database schema");
@@ -47,7 +44,6 @@ void register_db(CLI::App& app, const INotionClient& client) {
         io::println("updated db: {}", ua->id);
     });
 
-    // query
     struct QueryArgs { std::string id, filter, sort; int limit = 10; };
     auto qa = std::make_shared<QueryArgs>();
     auto* query = sub->add_subcommand("query", "Query database");
@@ -65,7 +61,6 @@ void register_db(CLI::App& app, const INotionClient& client) {
             io::println("  {} {}", p.id, fmt::extract_title_from_props(p.properties));
     });
 
-    // list
     auto id_list = std::make_shared<std::string>();
     auto* list = sub->add_subcommand("list", "List ALL pages (auto-paginate)");
     list->add_option("id", *id_list)->required();
@@ -77,7 +72,6 @@ void register_db(CLI::App& app, const INotionClient& client) {
             io::println("  {} {}", p.id, fmt::extract_title_from_props(p.properties));
     });
 
-    // add
     struct AddArgs { std::string id, properties, content; };
     auto aa = std::make_shared<AddArgs>();
     auto* add = sub->add_subcommand("add", "Add page to database");

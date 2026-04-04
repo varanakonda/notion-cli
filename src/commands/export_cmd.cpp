@@ -104,7 +104,6 @@ static void export_page(const INotionClient& client, const std::string& page_id,
     auto title = fmt::extract_title_from_props(page_res->properties);
     if (title.empty()) title = page_id;
 
-    // Build YAML frontmatter
     std::string frontmatter = "---\n";
     frontmatter += std::format("notion_id: {}\n", page_res->id);
     frontmatter += std::format("notion_url: {}\n", page_res->url);
@@ -112,7 +111,7 @@ static void export_page(const INotionClient& client, const std::string& page_id,
     for (const auto& [key, val] : page_res->properties.items()) {
         auto yaml_val = property_to_yaml(val);
         if (!yaml_val.empty()) {
-            // Escape YAML strings
+            // YAML requires quoting strings containing : or # to avoid ambiguous parsing
             if (yaml_val.find(':') != std::string::npos || yaml_val.find('#') != std::string::npos)
                 frontmatter += std::format("{}: \"{}\"\n", key, yaml_val);
             else
@@ -121,14 +120,12 @@ static void export_page(const INotionClient& client, const std::string& page_id,
     }
     frontmatter += "---\n\n";
 
-    // Get blocks content
     auto blocks_res = client.get_all_children(page_id);
     std::string content;
     if (blocks_res) {
         content = blocks_to_markdown(*blocks_res);
     }
 
-    // Write file
     auto filename = sanitize_filename(title) + ".md";
     auto filepath = output_dir / filename;
     std::ofstream out(filepath);
@@ -141,7 +138,6 @@ void register_export(CLI::App& app, const INotionClient& client) {
     auto* sub = app.add_subcommand("export", "Export to Markdown/Obsidian");
     sub->require_subcommand(1);
 
-    // export page
     struct PageArgs { std::string id, output; };
     auto pa = std::make_shared<PageArgs>();
     auto* ep = sub->add_subcommand("page", "Export single page");
@@ -152,7 +148,6 @@ void register_export(CLI::App& app, const INotionClient& client) {
         export_page(client, pa->id, pa->output);
     });
 
-    // export db
     struct DbArgs { std::string id, output; };
     auto da = std::make_shared<DbArgs>();
     auto* ed = sub->add_subcommand("db", "Export entire database");

@@ -23,7 +23,6 @@ void register_bulk(CLI::App& app, const INotionClient& client) {
     auto* sub = app.add_subcommand("bulk", "Mass operations on database pages");
     sub->require_subcommand(1);
 
-    // bulk update
     struct UpdateArgs { std::string db_id, where, set_props; };
     auto ua = std::make_shared<UpdateArgs>();
     auto* upd = sub->add_subcommand("update", "Update pages matching filter");
@@ -49,7 +48,6 @@ void register_bulk(CLI::App& app, const INotionClient& client) {
         io::println("Done: {} updated, {} failed", ok, fail);
     });
 
-    // bulk archive
     struct ArchiveArgs { std::string db_id, where; };
     auto aa = std::make_shared<ArchiveArgs>();
     auto* arch = sub->add_subcommand("archive", "Archive pages matching filter");

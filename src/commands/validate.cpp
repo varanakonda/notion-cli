@@ -36,7 +36,6 @@ void register_validate(CLI::App& app, const INotionClient& client) {
         int total = pages->size();
         int warnings = 0, errors = 0;
 
-        // Check for empty titles
         std::vector<std::string> no_title;
         for (const auto& p : *pages) {
             auto title = fmt::extract_title_from_props(p.properties);
@@ -46,7 +45,6 @@ void register_validate(CLI::App& app, const INotionClient& client) {
             }
         }
 
-        // Check for empty required fields
         std::map<std::string, int> empty_counts;
         for (const auto& p : *pages) {
             for (const auto& [key, val] : p.properties.items()) {
@@ -54,14 +52,12 @@ void register_validate(CLI::App& app, const INotionClient& client) {
             }
         }
 
-        // Check for duplicates (by title)
         std::map<std::string, std::vector<std::string>> title_map;
         for (const auto& p : *pages) {
             auto title = fmt::extract_title_from_props(p.properties);
             if (!title.empty()) title_map[title].push_back(p.id);
         }
 
-        // Report
         io::println("Validation report for {} pages:\n", total);
 
         if (!no_title.empty()) {

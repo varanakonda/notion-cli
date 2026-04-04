@@ -25,7 +25,6 @@ public:
     void wait() {
         std::lock_guard lock(mtx_);
         auto now = std::chrono::steady_clock::now();
-        // Remove timestamps older than 1 second
         while (!timestamps_.empty() && (now - timestamps_.front()) > std::chrono::seconds(1))
             timestamps_.pop_front();
         if (static_cast<int>(timestamps_.size()) >= max_per_sec_) {
@@ -94,8 +93,7 @@ struct NotionClient::Impl {
         }
 #ifdef _WIN32
         else {
-            // Windows/MinGW: try curl-ca-bundle.crt next to the executable
-            // or in common locations
+            // Windows/MinGW: search for curl-ca-bundle.crt next to executable or in common locations
             static const std::string ca_paths[] = {
                 "curl-ca-bundle.crt",
                 "C:/CTOOLS/curl64/curl-8.12.1_1-win64-mingw/bin/curl-ca-bundle.crt",
@@ -183,19 +181,16 @@ Result<json> NotionClient::get(const std::string& path) const { return impl_->re
 Result<json> NotionClient::post(const std::string& path, const json& body) const { return impl_->request("POST", path, body.dump()); }
 Result<json> NotionClient::patch(const std::string& path, const json& body) const { return impl_->request("PATCH", path, body.dump()); }
 
-// Helper: convert Result<json> to Result<T>
 template<typename T>
 static Result<T> as(Result<json>&& r) {
     if (!r) return std::unexpected(r.error());
     return r->get<T>();
 }
 
-// ── Auth ──
 Result<User> NotionClient::me() const {
     return as<User>(get("/users/me"));
 }
 
-// ── Search ──
 Result<Paginated<json>> NotionClient::search(const std::string& query, std::optional<std::string> filter_type,
                                               uint32_t page_size, std::optional<std::string> cursor) const {
     json body = {{"query", query}, {"page_size", page_size}};
@@ -204,7 +199,6 @@ Result<Paginated<json>> NotionClient::search(const std::string& query, std::opti
     return as<Paginated<json>>(post("/search", body));
 }
 
-// ── Pages ──
 Result<Page> NotionClient::get_page(const std::string& id) const {
     return as<Page>(get(std::format("/pages/{}", id)));
 }
@@ -283,7 +277,6 @@ Result<Page> NotionClient::create_db_page(const std::string& db_id, const json& 
     return as<Page>(post("/pages", body));
 }
 
-// ── Blocks ──
 Result<json> NotionClient::get_block(const std::string& id) const { return get(std::format("/blocks/{}", id)); }
 
 Result<Paginated<json>> NotionClient::get_block_children(const std::string& id, uint32_t page_size, std::optional<std::string> cursor) const {
@@ -317,7 +310,6 @@ Result<json> NotionClient::delete_block(const std::string& id) const {
     return patch(std::format("/blocks/{}", id), {{"archived", true}});
 }
 
-// ── Comments ──
 Result<Paginated<json>> NotionClient::get_comments(const std::string& id) const {
     return as<Paginated<json>>(get(std::format("/comments?block_id={}&page_size=100", id)));
 }

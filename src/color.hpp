@@ -32,12 +32,10 @@ inline bool enabled() {
     return e;
 }
 
-// ANSI codes
 inline std::string reset()   { return enabled() ? "\033[0m"  : ""; }
 inline std::string bold()    { return enabled() ? "\033[1m"  : ""; }
 inline std::string dim()     { return enabled() ? "\033[2m"  : ""; }
 
-// Foreground
 inline std::string red()     { return enabled() ? "\033[31m" : ""; }
 inline std::string green()   { return enabled() ? "\033[32m" : ""; }
 inline std::string yellow()  { return enabled() ? "\033[33m" : ""; }
@@ -47,7 +45,6 @@ inline std::string cyan()    { return enabled() ? "\033[36m" : ""; }
 inline std::string white()   { return enabled() ? "\033[37m" : ""; }
 inline std::string gray()    { return enabled() ? "\033[90m" : ""; }
 
-// Bright foreground
 inline std::string bright_red()     { return enabled() ? "\033[91m" : ""; }
 inline std::string bright_green()   { return enabled() ? "\033[92m" : ""; }
 inline std::string bright_yellow()  { return enabled() ? "\033[93m" : ""; }
@@ -55,14 +52,12 @@ inline std::string bright_blue()    { return enabled() ? "\033[94m" : ""; }
 inline std::string bright_magenta() { return enabled() ? "\033[95m" : ""; }
 inline std::string bright_cyan()    { return enabled() ? "\033[96m" : ""; }
 
-// Semantic
 inline std::string success() { return bright_green(); }
 inline std::string error()   { return bright_red(); }
 inline std::string warn()    { return bright_yellow(); }
 inline std::string info()    { return bright_blue(); }
 inline std::string muted()   { return gray(); }
 
-// Notion status colors
 inline std::string status_color(const std::string& status) {
     if (status == "Done") return green();
     if (status == "In progress") return yellow();
@@ -70,7 +65,6 @@ inline std::string status_color(const std::string& status) {
     return reset();
 }
 
-// Priority colors
 inline std::string priority_color(const std::string& priority) {
     if (priority == "Urgent") return bright_red();
     if (priority == "High") return red();
@@ -79,7 +73,6 @@ inline std::string priority_color(const std::string& priority) {
     return gray();
 }
 
-// Type colors
 inline std::string type_color(const std::string& type) {
     if (type == "Bug") return red();
     if (type == "Feature") return green();

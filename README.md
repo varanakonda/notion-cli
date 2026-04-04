@@ -13,7 +13,7 @@
 
 If you find this useful, please [give it a star](https://github.com/varanakonda/notion-cli) and share with your network — it helps others discover this tool.
 
-## Download
+## 📥 Download
 
 Pre-built binaries for all platforms — no build tools needed:
 
@@ -23,60 +23,88 @@ Pre-built binaries for all platforms — no build tools needed:
 | macOS (Apple Silicon) | [notion-cli-macos-arm64](https://github.com/varanakonda/notion-cli/releases/latest/download/notion-cli-macos-arm64) |
 | Windows (x86_64) | [notion-cli-windows-amd64.exe](https://github.com/varanakonda/notion-cli/releases/latest/download/notion-cli-windows-amd64.exe) |
 
-**Linux / macOS:**
+🐧 **Linux / macOS:**
+
+Download:
 ```bash
-# Download
 curl -L https://github.com/varanakonda/notion-cli/releases/latest/download/notion-cli-linux-amd64 -o notion-cli
 chmod +x notion-cli
+```
 
-# Set your Notion token (get it at https://notion.so/profile/integrations)
+Set your Notion token (get it at https://notion.so/profile/integrations):
+```bash
 export NOTION_INTERNAL_INTEGRATION_SECRET="ntn_..."
+```
 
-# Use
-./notion-cli me                                    # verify connection
-./notion-cli stats <database-id> -g Status         # task breakdown
-./notion-cli find <database-id> "priority:Urgent"  # smart query
-./notion-cli export db <database-id> -o ./vault    # export to Obsidian
+Verify connection:
+```bash
+./notion-cli me
+```
 
-# Optional: add to PATH
+Task breakdown by status:
+```bash
+./notion-cli stats <database-id> -g Status
+```
+
+Find urgent tasks:
+```bash
+./notion-cli find <database-id> "priority:Urgent"
+```
+
+Export database to Obsidian vault:
+```bash
+./notion-cli export db <database-id> -o ./vault
+```
+
+Optional — add to PATH:
+```bash
 sudo mv notion-cli /usr/local/bin/
 ```
 
-**Windows (PowerShell):**
+🪟 **Windows (PowerShell):**
+
+Download:
 ```powershell
-# Download
 Invoke-WebRequest -Uri "https://github.com/varanakonda/notion-cli/releases/latest/download/notion-cli-windows-amd64.exe" -OutFile "notion-cli.exe"
+```
 
-# Set your Notion token
+Set your Notion token:
+```powershell
 $env:NOTION_INTERNAL_INTEGRATION_SECRET = "ntn_..."
+```
 
-# Use
+Verify connection:
+```powershell
 .\notion-cli.exe me
+```
+
+Task breakdown by status:
+```powershell
 .\notion-cli.exe stats <database-id> -g Status
 ```
 
-Or build from source — see [Build from Source](#build-from-source) below.
+Or build from source — see [Build from Source](#-build-from-source) below.
 
 **New to Notion + AI agents?** Read the [Vibe Coding with Notion](docs/vibe-coding-with-notion.md) guide — how to use Notion as persistent memory for Claude Code, Cursor, and Codex.
 
 ---
 
-### Stats
+### 📊 Stats
 ![Stats](docs/screenshots/stats.png)
 
-### Smart queries
+### 🔍 Smart queries
 ![Find](docs/screenshots/find.png)
 
-### Validation
+### ✅ Validation
 ![Validate](docs/screenshots/validate.png)
 
-### JSON output (for AI agents / jq)
+### 🔗 JSON output (for AI agents / jq)
 ![JSON](docs/screenshots/json.png)
 
-### Workspace tree
+### 🌳 Workspace tree
 ![Tree](docs/screenshots/tree.png)
 
-## What is this?
+## 💡 What is this?
 
 [Notion](https://notion.so) is a popular workspace app for notes, tasks, and project management. Millions of developers use it to track issues, write docs, and plan sprints.
 
@@ -129,7 +157,7 @@ $ notion-cli tree <root-page-id> -d 2
 [db] Tasks
 ```
 
-## Why a CLI?
+## 🤔 Why a CLI?
 
 **For developers:** You already live in the terminal. Switching to a browser to check tasks breaks flow. `notion-cli stats` is faster than loading Notion UI.
 
@@ -139,7 +167,7 @@ $ notion-cli tree <root-page-id> -d 2
 
 **Why C++ and not Node/Python?** Minimal startup overhead. No interpreter, no package loading, no VM warmup. The binary itself launches in ~1ms — the rest is network I/O to Notion API. Node.js equivalent adds ~150ms just to start the runtime before any work begins.
 
-## All Commands
+## 📋 All Commands
 
 | Category | Commands | What it does |
 |----------|----------|-------------|
@@ -170,44 +198,54 @@ $ notion-cli tree <root-page-id> -d 2
 | | `bulk archive <db> -w Status=X` | Mass archive |
 | | `batch --file ops.json` | Execute operation list from JSON |
 
-## Build from Source
+## 🔧 Build from Source
 
+**1.** Get your Notion token → https://www.notion.so/profile/integrations → New integration → Copy secret
+
+**2.** Set token:
 ```bash
-# 1. Get your Notion token
-#    → https://www.notion.so/profile/integrations → New integration → Copy secret
-
-# 2. Set token
 export NOTION_INTERNAL_INTEGRATION_SECRET="ntn_..."
+```
 
-# 3. Enable all capabilities for the integration
-#    → https://www.notion.so/profile/integrations → your integration → Capabilities
-#    → Enable: Read content, Update content, Insert content, Read comments, Insert comments
+**3.** Enable all capabilities for the integration:
+> https://www.notion.so/profile/integrations → your integration → **Capabilities** → Enable: Read content, Update content, Insert content, Read comments, Insert comments
 
-# 4. Share pages with your integration
-#    → Open Notion page → ... menu → Add connections → Your integration
+**4.** Share pages with your integration:
+> Open Notion page → `...` menu → **Add connections** → Your integration
 
-# 5. Build
+**5.** Install Conan:
+```bash
 pip install conan
+```
+
+**6.** Build:
+```bash
 conan install . --output-folder=build --build=missing
 cmake --preset conan-release
 cmake --build --preset conan-release
+```
 
-# 6. Add to PATH (do once)
+**7.** Add to PATH (do once):
+```bash
 echo 'export PATH="/path/to/notion-cli/build/build/Release:$PATH"' >> ~/.bashrc
 source ~/.bashrc
+```
 
-# 7. Run
+**8.** Run:
+```bash
 notion-cli me
 ```
 
 ### Alternative: build with Make
 
 ```bash
-make          # downloads nlohmann/json + CLI11 automatically
+make
+```
+```bash
 ./notion-cli me
 ```
 
-## For AI Agents
+## 🤖 For AI Agents
 
 notion-cli is designed to be called by AI agents (Claude, GPT, Cursor, etc.). Key features for agents:
 
@@ -219,21 +257,28 @@ notion-cli is designed to be called by AI agents (Claude, GPT, Cursor, etc.). Ke
 - **`--help` on every subcommand**: agents can discover usage
 
 Example agent workflow:
+
+Agent inspects what's available:
 ```bash
-# Agent inspects what's available
 notion-cli inspect db <id>
+```
 
-# Agent queries tasks
+Agent queries tasks:
+```bash
 notion-cli find <id> "status:In progress"
+```
 
-# Agent updates a task after completing work
+Agent updates a task after completing work:
+```bash
 notion-cli page update <page-id> '{"Status":{"status":{"name":"Done"}}}'
+```
 
-# Agent exports for offline analysis
+Agent exports for offline analysis:
+```bash
 notion-cli export db <id> -o /tmp/analysis
 ```
 
-## Build Requirements
+## 📦 Build Requirements
 
 - **C++23** compiler (GCC 14+, Clang 17+, MSVC 19.36+)
 - **CMake** 3.20+
@@ -249,18 +294,19 @@ notion-cli export db <id> -o /tmp/analysis
 | [Catch2](https://github.com/catchorg/Catch2) | BDD testing | Conan |
 | [libcurl](https://curl.se/) | HTTPS | System |
 
-## Testing
+## 🧪 Testing
 
 BDD-style tests with Catch2 (SCENARIO / GIVEN / WHEN / THEN):
 
 ```bash
 ./build/build/Release/notion-cli-tests --reporter compact
-# All tests passed (96 assertions in 17 test cases)
 ```
+
+Expected output: `All tests passed (96 assertions in 17 test cases)`
 
 Covers: dotenv parsing, JSON serde, markdown↔blocks, rich text, error handling, mock client for all command groups.
 
-## Architecture
+## 🏗️ Architecture
 
 ```
 src/
@@ -274,7 +320,7 @@ src/
 tests/              Catch2 BDD tests
 ```
 
-## Benchmarks vs notion-cli-agent (npm)
+## ⚡ Benchmarks vs notion-cli-agent (npm)
 
 | Metric | **notion-cli (C++)** | **notion-cli-agent (npm)** |
 |--------|---------------------|---------------------------|
@@ -288,21 +334,21 @@ tests/              Catch2 BDD tests
 
 Full benchmark methodology: [docs/benchmarks.md](docs/benchmarks.md)
 
-## Credits
+## 🙏 Credits
 
 Inspired by [notion-cli-agent](https://github.com/Balneario-de-Cofrentes/notion-cli-agent) — a TypeScript/npm Notion CLI with AI agent support. This project is a native C++23 reimplementation targeting the same feature set with lower overhead.
 
-## Contributing
+## 🤝 Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). TL;DR: fork → failing test → implement → PR.
 
-## Like it?
+## ⭐ Like it?
 
 If notion-cli saves you time, consider:
 - Giving it a [star on GitHub](https://github.com/varanakonda/notion-cli) — helps others find it
 - Sharing on [Twitter/X](https://twitter.com/intent/tweet?text=notion-cli%20%E2%80%94%20manage%20Notion%20from%20the%20terminal.%20Native%20C%2B%2B23%20binary%2C%2019%20commands%2C%20AI-agent%20ready.%20https%3A%2F%2Fgithub.com%2Fvaranakonda%2Fnotion-cli), [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https://github.com/varanakonda/notion-cli), or [Reddit](https://www.reddit.com/submit?url=https://github.com/varanakonda/notion-cli&title=notion-cli%20—%20Notion%20from%20the%20terminal%20(C%2B%2B23))
 - [Opening an issue](https://github.com/varanakonda/notion-cli/issues) if something doesn't work
 
-## License
+## 📄 License
 
 [MIT](LICENSE)

@@ -8,7 +8,6 @@ void register_comment(CLI::App& app, const INotionClient& client) {
     auto* sub = app.add_subcommand("comment", "Comment operations");
     sub->require_subcommand(1);
 
-    // list
     auto id_list = std::make_shared<std::string>();
     auto* list = sub->add_subcommand("list", "List comments");
     list->add_option("id", *id_list)->required();
@@ -24,7 +23,6 @@ void register_comment(CLI::App& app, const INotionClient& client) {
         }
     });
 
-    // add
     struct AddArgs { std::string page_id, text; };
     auto aa = std::make_shared<AddArgs>();
     auto* add = sub->add_subcommand("add", "Add comment to page");

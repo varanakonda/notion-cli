@@ -39,10 +39,8 @@ static FrontMatter parse_frontmatter(const std::string& content) {
         if (colon == std::string::npos) continue;
         auto key = line.substr(0, colon);
         auto val = line.substr(colon + 1);
-        // trim
         while (!key.empty() && key.back() == ' ') key.pop_back();
         while (!val.empty() && val.front() == ' ') val.erase(val.begin());
-        // strip quotes
         if (val.size() >= 2 && val.front() == '"' && val.back() == '"')
             val = val.substr(1, val.size() - 2);
         fm.fields[key] = val;
@@ -98,7 +96,6 @@ void register_import(CLI::App& app, const INotionClient& client) {
                      fm.fields.count(title_prop) ? fm.fields[title_prop] :
                      fs::path(dfa->file).stem().string();
 
-        // Build properties from frontmatter using schema
         json props;
         props[title_prop] = {{"title", {{{"text", {{"content", title}}}}}}};
 

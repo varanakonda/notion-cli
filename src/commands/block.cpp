@@ -8,7 +8,6 @@ void register_block(CLI::App& app, const INotionClient& client) {
     auto* sub = app.add_subcommand("block", "Block operations");
     sub->require_subcommand(1);
 
-    // list
     auto id_list = std::make_shared<std::string>();
     auto* list = sub->add_subcommand("list", "List children (auto-paginate)");
     list->add_option("id", *id_list)->required();
@@ -21,7 +20,6 @@ void register_block(CLI::App& app, const INotionClient& client) {
         }
     });
 
-    // get
     auto id_get = std::make_shared<std::string>();
     auto* get = sub->add_subcommand("get", "Get block");
     get->add_option("id", *id_get)->required();
@@ -31,7 +29,6 @@ void register_block(CLI::App& app, const INotionClient& client) {
         io::println("{}", res->dump(2));
     });
 
-    // update
     struct UpdateArgs { std::string id, data; };
     auto ua = std::make_shared<UpdateArgs>();
     auto* update = sub->add_subcommand("update", "Update block (JSON)");
@@ -45,7 +42,6 @@ void register_block(CLI::App& app, const INotionClient& client) {
         io::println("updated block: {}", ua->id);
     });
 
-    // delete
     auto id_del = std::make_shared<std::string>();
     auto* del = sub->add_subcommand("delete", "Delete (archive) block");
     del->add_option("id", *id_del)->required();

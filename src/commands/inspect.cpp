@@ -8,7 +8,6 @@ void register_inspect(CLI::App& app, const INotionClient& client) {
     auto* sub = app.add_subcommand("inspect", "Inspect workspace structure");
     sub->require_subcommand(1);
 
-    // inspect db — show schema
     auto id_db = std::make_shared<std::string>();
     auto* idb = sub->add_subcommand("db", "Show database schema and properties");
     idb->add_option("id", *id_db)->required();
@@ -61,7 +60,6 @@ void register_inspect(CLI::App& app, const INotionClient& client) {
         }
     });
 
-    // inspect page — show page structure
     auto id_page = std::make_shared<std::string>();
     auto* ipg = sub->add_subcommand("page", "Show page structure and content summary");
     ipg->add_option("id", *id_page)->required();
