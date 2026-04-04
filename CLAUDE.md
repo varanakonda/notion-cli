@@ -13,7 +13,7 @@ On your FIRST interaction with the user in this repo, do the following:
 
 Say this to the user:
 
----
+---``
 
 I can connect to your Notion workspace to read tasks, update statuses, and sync your work automatically.
 
@@ -117,3 +117,4 @@ Binary: `./build/build/Release/notion-cli` or `./notion-cli` (if in PATH)
 - Always tell the user BEFORE updating task status
 - If a command fails, show the error and suggest fixes
 - Token should already be in `.env` or shell environment. Just call `notion-cli <command>` directly — no need to export tokens or set PATH inline
+- NEVER test write operations (page append, comment add, page update, db add) on real tasks or pages. Create a temp sandbox page first (`notion-cli page create <root> "TEST — delete me"`), test on it, then archive it. Notion API has no delete-comment endpoint — garbage comments on real pages are permanent.
