@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
+
+      - name: Install Conan
+        run: pip install conan
+
+      - name: Setup Conan
+        run: conan profile detect --force
+
+      - name: Install dependencies
+        run: conan install . --output-folder=build --build=missing
+
+      - name: Configure and Build
+        shell: bash
+        run: |
+          CFG_PRESET=$(cmake --list-presets 2>&1 | grep -o 'conan-[a-z]*' | head -1)
+          echo "Configure preset: $CFG_PRESET"
+          cmake --preset "$CFG_PRESET"
+          BUILD_PRESET=$(cmake --build --list-presets 2>&1 | grep -o 'conan-[a-z]*' | head -1)
+          echo "Build preset: $BUILD_PRESET"
+          cmake --build --preset "$BUILD_PRESET"
+
+      - name: Test
+        shell: bash
+        run: |
+          TEST_BIN=$(find build -name 'notion-cli-tests' -o -name 'notion-cli-tests.exe' 2>/dev/null | head -1)
+          if [ -z "$TEST_BIN" ]; then
+            echo "ERROR: Test binary not found"
+            find build -type f -name 'notion-cli*' 2>/dev/null
+            exit 1
+          fi
+          echo "Running: $TEST_BIN"
+          $TEST_BIN --reporter compact
+
+      - name: Integration tests
+        if: runner.os == 'Linux' && github.event_name == 'push'
+        env:
+          NOTION_INTERNAL_INTEGRATION_SECRET: ${{ secrets.NOTION_API_KEY }}
+          NOTION_TEST_DB: ${{ secrets.NOTION_TEST_DB }}
+          NOTION_TEST_PARENT: ${{ secrets.NOTION_TEST_PARENT }}
+        shell: bash
+        run: |
+          INT_BIN=$(find build -type f \( -name 'notion-cli-integration' -o -name 'notion-cli-integration.exe' \) 2>/dev/null | head -1)
+          if [ -z "$INT_BIN" ]; then
+            echo "Integration test binary not found — skipping"
+            exit 0
+          fi
+          if [ -z "$NOTION_INTERNAL_INTEGRATION_SECRET" ]; then
+            echo "No NOTION_INTERNAL_INTEGRATION_SECRET secret — skipping"
+            exit 0
+          fi
+          echo "Running integration tests..."
+          $INT_BIN --reporter compact
+
+      - name: Package binary
+        shell: bash
+        run: |
+          mkdir -p dist
+          BIN=$(find build -name 'notion-cli' -o -name 'notion-cli.exe' 2>/dev/null | grep -v tests | head -1)
+          cp "$BIN" dist/
+          # Copy shared libs on Windows
+          if [ "$RUNNER_OS" == "Windows" ]; then
+            find build -name '*.dll' 2>/dev/null -exec cp {} dist/ \;
+          fi
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: notion-cli-${{ runner.os }}
+          path: dist/

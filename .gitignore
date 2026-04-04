@@ -1,0 +1,8 @@
+build/
+deps/
+.notion/
+*.o
+*.exe
+CMakeUserPresets.json
+.env
+docs/posts/

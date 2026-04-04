@@ -1,0 +1,80 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: notion-cli-linux-amd64
+          - os: macos-latest
+            artifact: notion-cli-macos-arm64
+          - os: windows-latest
+            artifact: notion-cli-windows-amd64.exe
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
+
+      - name: Install Conan
+        run: pip install conan
+
+      - name: Setup Conan
+        run: conan profile detect --force
+
+      - name: Install dependencies
+        run: conan install . --output-folder=build --build=missing
+
+      - name: Configure and Build
+        shell: bash
+        run: |
+          CFG_PRESET=$(cmake --list-presets 2>&1 | grep -o 'conan-[a-z]*' | head -1)
+          cmake --preset "$CFG_PRESET"
+          BUILD_PRESET=$(cmake --build --list-presets 2>&1 | grep -o 'conan-[a-z]*' | head -1)
+          cmake --build --preset "$BUILD_PRESET"
+
+      - name: Test
+        shell: bash
+        run: |
+          TEST_BIN=$(find build -name 'notion-cli-tests' -o -name 'notion-cli-tests.exe' 2>/dev/null | head -1)
+          $TEST_BIN --reporter compact
+
+      - name: Package
+        shell: bash
+        run: |
+          BIN=$(find build -name 'notion-cli' -o -name 'notion-cli.exe' 2>/dev/null | grep -v tests | head -1)
+          cp "$BIN" "${{ matrix.artifact }}"
+          if [ "$RUNNER_OS" != "Windows" ]; then chmod +x "${{ matrix.artifact }}"; fi
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            notion-cli-linux-amd64/notion-cli-linux-amd64
+            notion-cli-macos-arm64/notion-cli-macos-arm64
+            notion-cli-windows-amd64.exe/notion-cli-windows-amd64.exe
+          generate_release_notes: true

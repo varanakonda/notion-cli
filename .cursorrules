@@ -1,0 +1,46 @@
+This repository contains notion-cli, a C++23 Notion API client.
+
+## Notion Integration
+
+You can manage the user's Notion workspace using the notion-cli binary.
+
+### First time setup
+
+If `.notion/config` does not exist, ask the user:
+
+1. Create integration at https://www.notion.so/profile/integrations
+2. Add token to .env: NOTION_INTERNAL_INTEGRATION_SECRET=ntn_...
+   WARNING: DO NOT type the token in the terminal. .env file only.
+3. Share Notion pages with the integration
+4. Ask: "How often should I check Notion? A) Every request B) Once per session (recommended) C) Manual"
+5. Create .notion/config with database_tasks=<id> and sync=<choice>
+
+### Every session
+
+If sync=per-session, at start run:
+- notion-cli stats <db> -g Status
+- notion-cli find <db> "status:In progress"
+Tell user what's active.
+
+### During work
+
+When starting a task:
+  notion-cli page update <id> '{"Status":{"status":{"name":"In progress"}}}'
+
+When finishing:
+  notion-cli page update <id> '{"Status":{"status":{"name":"Done"}}}'
+
+### Commands
+
+notion-cli me | search | tree | page get/create/update/append/archive | db get/query/list/add | block list/get/update/delete | comment list/add | export page/db | import file/dir | batch | stats | validate | find | inspect | bulk update/archive
+
+### Build
+
+make
+# or: conan install . --output-folder=build --build=missing && cmake --preset conan-release && cmake --build --preset conan-release
+
+### Rules
+
+- Never expose Notion token
+- Tell user before modifying Notion
+- Update task status on start/finish
