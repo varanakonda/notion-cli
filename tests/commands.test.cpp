@@ -258,3 +258,30 @@ SCENARIO("comments can be listed and created", "[comments][bdd]") {
         }
     }
 }
+
+// ── Block Append ──
+
+SCENARIO("block append creates children blocks", "[block][append][bdd]") {
+    GIVEN("a mock client") {
+        MockClient client;
+
+        WHEN("append_blocks is called with paragraph and heading") {
+            json children = json::array({
+                {{"object", "block"}, {"type", "paragraph"}, {"paragraph", {{"rich_text", {{{"type", "text"}, {"text", {{"content", "Hello world"}}}}}}}}},
+                {{"object", "block"}, {"type", "heading_2"}, {"heading_2", {{"rich_text", {{{"type", "text"}, {"text", {{"content", "Section"}}}}}}}}},
+            });
+            auto res = client.append_blocks(std::string("page-1"), children);
+
+            THEN("returns results with appended blocks") {
+                REQUIRE(res.has_value());
+                REQUIRE((*res)["results"].size() == 2);
+            }
+
+            THEN("call is tracked with correct count") {
+                REQUIRE(client.calls.back().first == "append_blocks");
+                REQUIRE(client.calls.back().second["id"] == "page-1");
+                REQUIRE(client.calls.back().second["count"] == 2);
+            }
+        }
+    }
+}

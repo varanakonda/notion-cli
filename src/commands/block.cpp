@@ -50,6 +50,21 @@ void register_block(CLI::App& app, const INotionClient& client) {
         if (!res) { io::eprintln("Error: {}", res.error()); return; }
         io::println("deleted block: {}", *id_del);
     });
+
+    struct AppendArgs { std::string id, data; };
+    auto aa = std::make_shared<AppendArgs>();
+    auto* append = sub->add_subcommand("append", "Append children blocks (JSON array)");
+    append->add_option("id", aa->id, "Parent block/page ID")->required();
+    append->add_option("data", aa->data, "JSON array of block objects")->required();
+    append->callback([&client, aa] {
+        auto children = json::parse(aa->data, nullptr, false);
+        if (children.is_discarded()) { io::eprintln("Invalid JSON"); return; }
+        if (!children.is_array()) children = json::array({children});
+        auto res = client.append_blocks(aa->id, children);
+        if (!res) { io::eprintln("Error: {}", res.error()); return; }
+        auto count = (*res).contains("results") ? (*res)["results"].size() : 0;
+        io::println("appended {} block(s) to {}", count, aa->id);
+    });
 }
 
 } // namespace cmd
